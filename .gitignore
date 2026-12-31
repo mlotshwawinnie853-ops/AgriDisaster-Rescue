@@ -5,3 +5,6 @@ dist/
 .vite/
 .cloud-attachments/
 .freebuff/
+
+# Cloudflare Wrangler local files
+.wrangler/
