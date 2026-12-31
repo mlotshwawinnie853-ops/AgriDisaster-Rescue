@@ -166,7 +166,9 @@ export function makeButton(
   draw(false, false);
 
   container.setSize(w, h);
-  container.setInteractive(new Phaser.Geom.Rectangle(-w / 2, -h / 2, w, h), Phaser.Geom.Rectangle.Contains);
+  // Containers use a 0.5 origin for input. Phaser adds displayOrigin (w/2, h/2)
+  // to the local point before the hit test, so the hit rectangle starts at 0,0.
+  container.setInteractive(new Phaser.Geom.Rectangle(0, 0, w, h), Phaser.Geom.Rectangle.Contains);
   container.input!.cursor = 'pointer';
 
   if (style !== 'disabled') {
@@ -258,7 +260,8 @@ export function makeSelectCard(
   });
   container.add([bg, tagBg, tagText, txt]);
   container.setSize(w, h);
-  container.setInteractive(new Phaser.Geom.Rectangle(-w / 2, -h / 2, w, h), Phaser.Geom.Rectangle.Contains);
+  // Containers use a 0.5 origin for input, so the hit rectangle starts at 0,0.
+  container.setInteractive(new Phaser.Geom.Rectangle(0, 0, w, h), Phaser.Geom.Rectangle.Contains);
   container.input!.cursor = 'pointer';
 
   const draw = (selected: boolean, hover: boolean) => {
