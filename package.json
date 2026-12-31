@@ -1,0 +1,20 @@
+{
+  "name": "agridisaster-rescue",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "AgriDisaster Rescue - mobile-first educational farm emergency game",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "phaser": "^3.87.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10"
+  }
+}
