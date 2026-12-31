@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { addBackground, W, getPalette, makeText, makeButton, makeHeader, fs } from '../core/ui';
+import { addBackground, setupViewport, W, getPalette, makeText, makeButton, makeHeader, fs } from '../core/ui';
 import { getSettings, updateSettings, resetSave } from '../core/state';
 
 export class SettingsScene extends Phaser.Scene {
@@ -11,6 +11,7 @@ export class SettingsScene extends Phaser.Scene {
 
   create(): void {
     addBackground(this);
+    setupViewport(this);
     const pal = getPalette();
     const settings = getSettings();
 

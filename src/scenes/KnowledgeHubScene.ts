@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { addBackground, W, getPalette, makeText, makeHeader, makePanel, fs } from '../core/ui';
+import { addBackground, setupViewport, W, getPalette, makeText, makeHeader, makePanel, fs } from '../core/ui';
 import { audio } from '../core/audio';
 import { getSave } from '../core/state';
 import { KNOWLEDGE_ENTRIES, getKnowledgeEntry, type HazardEntry } from '../content/knowledge';
@@ -17,6 +17,7 @@ export class KnowledgeHubScene extends Phaser.Scene {
 
   create(data: Partial<HubData>): void {
     addBackground(this);
+    setupViewport(this);
     if (data.hazardId && getKnowledgeEntry(data.hazardId)) {
       this.showDetail(data.hazardId);
     } else {

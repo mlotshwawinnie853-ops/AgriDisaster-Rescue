@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { addBackground, W, getPalette, makeText, makePanel, makeButton, makeHeader, fs } from '../core/ui';
+import { addBackground, setupViewport, W, getPalette, makeText, makePanel, makeButton, makeHeader, fs } from '../core/ui';
 import { getLevel, isLevelUnlocked, type LevelDef } from '../content/levels';
 
 interface BriefingData {
@@ -22,6 +22,7 @@ export class BriefingScene extends Phaser.Scene {
 
   create(): void {
     addBackground(this);
+    setupViewport(this);
     const pal = getPalette();
     const level = this.level;
     const backTarget = this.mode === 'campaign' ? 'Map' : 'Drills';
@@ -55,7 +56,7 @@ export class BriefingScene extends Phaser.Scene {
       this,
       W / 2,
       566,
-      'Inspect the clues in the farm scene, then choose the safest response.',
+      'Inspect the clues, do the farm task, then choose the safest response.',
       fs(22),
       pal.text,
       { wrap: 580 },
@@ -71,7 +72,7 @@ export class BriefingScene extends Phaser.Scene {
       this,
       W / 2,
       840,
-      `🔍 ${level.clues.length} clues to inspect   •   🎯 ${level.options.length} response choices`,
+      `🛠️ Your job: ${level.activity.title}`,
       fs(20),
       pal.text,
       { bold: true },

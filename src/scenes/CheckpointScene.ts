@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import {
   addBackground,
+  setupViewport,
   W,
   H,
   getPalette,
@@ -68,6 +69,7 @@ export class CheckpointScene extends Phaser.Scene {
 
   create(): void {
     addBackground(this);
+    setupViewport(this);
     const pal = getPalette();
     this.questions = getQuestionsForGroup(this.groupId);
     this.record = ensureCheckpointRecord(this.groupId, this.questions.length);

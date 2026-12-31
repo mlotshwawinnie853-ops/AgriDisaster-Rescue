@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { addBackground, W, getPalette, makeText, makePanel, makeHeader, fs } from '../core/ui';
+import { addBackground, setupViewport, W, getPalette, makeText, makePanel, makeHeader, fs } from '../core/ui';
 import { getSave } from '../core/state';
 import { BADGES, RESTORATION_ITEMS } from '../content/badges';
 import { KNOWLEDGE_ENTRIES } from '../content/knowledge';
@@ -11,6 +11,7 @@ export class RewardsScene extends Phaser.Scene {
 
   create(): void {
     addBackground(this);
+    setupViewport(this);
     const pal = getPalette();
     const save = getSave();
 

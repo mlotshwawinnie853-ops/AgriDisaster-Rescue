@@ -85,7 +85,26 @@ export function makeText(
 
 export function addBackground(scene: Phaser.Scene): void {
   const pal = getPalette();
-  scene.add.rectangle(W / 2, H / 2, W, H, pal.bg).setDepth(-10);
+  // Large background so the colour fills the whole screen at any aspect ratio.
+  scene.add.rectangle(W / 2, H / 2, 9000, 9000, pal.bg).setDepth(-10);
+}
+
+/** Fit the 720x1280 design to the device screen. Extra space shows the game background. */
+export function setupViewport(scene: Phaser.Scene): void {
+  const cam = scene.cameras.main;
+  const apply = () => {
+    const gw = scene.scale.width;
+    const gh = scene.scale.height;
+    if (!gw || !gh) return;
+    const zoom = Math.min(gw / W, gh / H);
+    cam.setZoom(zoom);
+    cam.centerOn(W / 2, H / 2);
+  };
+  apply();
+  scene.scale.on('resize', apply);
+  scene.events.once('shutdown', () => {
+    scene.scale.off('resize', apply);
+  });
 }
 
 export function makePanel(

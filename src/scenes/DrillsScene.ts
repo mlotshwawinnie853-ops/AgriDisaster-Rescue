@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { addBackground, W, getPalette, makeText, makeButton, makeHeader, fs } from '../core/ui';
+import { addBackground, setupViewport, W, getPalette, makeText, makeButton, makeHeader, fs } from '../core/ui';
 import { ALL_LEVELS, isLevelCompleted, isLevelUnlocked } from '../content/levels';
 
 export class DrillsScene extends Phaser.Scene {
@@ -9,6 +9,7 @@ export class DrillsScene extends Phaser.Scene {
 
   create(): void {
     addBackground(this);
+    setupViewport(this);
     const pal = getPalette();
     makeHeader(this, 'Disaster Drills', { onBack: () => this.scene.start('Home') });
     makeText(

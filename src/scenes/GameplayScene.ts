@@ -1,19 +1,21 @@
 import Phaser from 'phaser';
 import {
   addBackground,
+  setupViewport,
   W,
   H,
   getPalette,
   makeText,
   makeButton,
   makePanel,
+  toast,
   fs,
 } from '../core/ui';
 import { audio } from '../core/audio';
 import { getSave, getSettings, persist } from '../core/state';
 import { drawFarmScene } from '../core/sceneArt';
 import { evaluateBadges } from '../content/badges';
-import { getLevel, getPendingCheckpointGroup, type Clue, type LevelDef, type ResponseOption } from '../content/levels';
+import { getLevel, getPendingCheckpointGroup, type ActivityTarget, type Clue, type LevelDef, type ResponseOption } from '../content/levels';
 
 interface GameplayData {
   levelId?: string;
@@ -27,6 +29,13 @@ const SCENE_H = 500;
 
 interface Hotspot {
   clue: Clue;
+  circle: Phaser.GameObjects.Arc;
+  icon: Phaser.GameObjects.Text;
+  ring?: Phaser.GameObjects.Arc;
+}
+
+interface ActivitySpot {
+  target: ActivityTarget;
   circle: Phaser.GameObjects.Arc;
   icon: Phaser.GameObjects.Text;
   ring?: Phaser.GameObjects.Arc;
@@ -46,6 +55,14 @@ export class GameplayScene extends Phaser.Scene {
   private pauseHolder?: Phaser.GameObjects.Container;
   private modalHolder?: Phaser.GameObjects.Container;
   private optionsVisible = false;
+  private taskFlow: 'clues' | 'activity' | 'options' = 'clues';
+  private activityDone = new Set<string>();
+  private activitySpots: ActivitySpot[] = [];
+  private activityHolder?: Phaser.GameObjects.Container;
+  private activityProgressText?: Phaser.GameObjects.Text;
+  private tool?: Phaser.GameObjects.Container;
+  private toolHome = { x: W / 2, y: 1136 };
+  private optionButtons: Phaser.GameObjects.Container[] = [];
 
   constructor() {
     super('Gameplay');
@@ -64,10 +81,18 @@ export class GameplayScene extends Phaser.Scene {
     this.pauseHolder = undefined;
     this.modalHolder = undefined;
     this.optionsVisible = false;
+    this.taskFlow = 'clues';
+    this.activityDone = new Set();
+    this.activitySpots = [];
+    this.activityHolder = undefined;
+    this.activityProgressText = undefined;
+    this.tool = undefined;
+    this.optionButtons = [];
   }
 
   create(): void {
     addBackground(this);
+    setupViewport(this);
     const pal = getPalette();
     const level = this.level;
 
@@ -131,6 +156,30 @@ export class GameplayScene extends Phaser.Scene {
         if (option && !this.disabledOptions.has(option.id)) this.chooseOption(option);
       });
     });
+
+    // Drag handlers for the hands-on task tool.
+    this.input.on('dragstart', (_pointer: Phaser.Input.Pointer, obj: Phaser.GameObjects.GameObject) => {
+      if (!this.tool || obj !== this.tool) return;
+      this.tool.setScale(1.12);
+      audio.play('select');
+    });
+    this.input.on(
+      'drag',
+      (_pointer: Phaser.Input.Pointer, obj: Phaser.GameObjects.GameObject, dragX: number, dragY: number) => {
+        if (!this.tool || obj !== this.tool) return;
+        this.tool.setPosition(dragX, dragY);
+        this.highlightNearSpot(dragX, dragY);
+      },
+    );
+    this.input.on('dragend', (pointer: Phaser.Input.Pointer, obj: Phaser.GameObjects.GameObject) => {
+      if (!this.tool || obj !== this.tool) return;
+      this.tool.setScale(1);
+      const p = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+      const spot = this.spotAt(p.x, p.y);
+      this.returnToolHome();
+      this.clearSpotHighlight();
+      if (spot) this.completeSpot(spot);
+    });
   }
 
   private updateStatus(): void {
@@ -140,7 +189,16 @@ export class GameplayScene extends Phaser.Scene {
     const mainFound = required.filter((c) => this.found.has(c.id)).length;
     const bonusFound = optional.filter((c) => this.found.has(c.id)).length;
     const bonusPart = optional.length > 0 ? `  •  Bonus clues ${bonusFound}/${optional.length}` : '';
-    this.statusText.setText(`🔍 Clues found ${mainFound}/${required.length}${bonusPart}`);
+    let text = `🔍 Clues found ${mainFound}/${required.length}${bonusPart}`;
+    if (this.taskFlow !== 'clues') {
+      const spots = level.activity.targets.filter((t) => !t.decoy);
+      const done = spots.filter((t) => this.activityDone.has(t.id)).length;
+      text =
+        done >= spots.length
+          ? `✅ Task complete: ${level.activity.title}`
+          : `🛠️ ${level.activity.title}: ${done}/${spots.length}`;
+    }
+    this.statusText.setText(text);
   }
 
   private buildInstructionPanel(): void {
@@ -237,8 +295,189 @@ export class GameplayScene extends Phaser.Scene {
     this.buildInstructionPanel();
     const required = this.level.clues.filter((c) => !c.optional);
     if (required.every((c) => this.found.has(c.id))) {
-      this.showResponse();
+      this.startActivity();
     }
+  }
+
+  private startActivity(): void {
+    if (this.taskFlow !== 'clues') return;
+    this.taskFlow = 'activity';
+    this.bottomHolder?.destroy();
+    this.bottomHolder = undefined;
+    this.updateStatus();
+    this.buildActivityPanel();
+    this.spawnActivitySpots();
+  }
+
+  private buildActivityPanel(): void {
+    const pal = getPalette();
+    const act = this.level.activity;
+    const holder = this.add.container(0, 0);
+    this.activityHolder = holder;
+    holder.add(makePanel(this, W / 2, 950, 660, 540, pal.panel, pal.panelBorder));
+    holder.add(makeText(this, W / 2, 716, `🛠️ ${act.title}`, fs(26), pal.accent, { bold: true, wrap: 600 }));
+    holder.add(makeText(this, W / 2, 786, act.prompt, fs(20), pal.text, { wrap: 590 }));
+    this.activityProgressText = makeText(this, W / 2, 888, '', fs(22), '#8a5200', { bold: true });
+    holder.add(this.activityProgressText);
+
+    if (act.kind === 'drag') {
+      holder.add(
+        makeText(
+          this,
+          W / 2,
+          1000,
+          `Drag the ${(act.toolLabel ?? 'tool').toLowerCase()} to the marks in the farm scene. You can also tap a mark to use the tool there.`,
+          fs(17),
+          pal.textMuted,
+          { wrap: 580 },
+        ),
+      );
+      const tool = this.add.container(W / 2, 1136);
+      const disc = this.add.circle(0, 0, 46, 0x2e7d32, 1).setStrokeStyle(4, 0xffffff, 1);
+      const icon = makeText(this, 0, 0, act.toolIcon ?? '🛠️', 40, '#ffffff');
+      const label = makeText(this, 0, 60, act.toolLabel ?? 'Tool', fs(16), pal.text, { bold: true });
+      tool.add([disc, icon, label]);
+      tool.setSize(132, 156);
+      tool.setInteractive(new Phaser.Geom.Rectangle(0, 0, 132, 156), Phaser.Geom.Rectangle.Contains);
+      tool.input!.cursor = 'grab';
+      this.input.setDraggable(tool);
+      this.tool = tool;
+      this.toolHome = { x: W / 2, y: 1136 };
+    } else {
+      holder.add(
+        makeText(
+          this,
+          W / 2,
+          1000,
+          'Tap each mark in the farm scene, one at a time. Leave marks that must not be touched.',
+          fs(18),
+          pal.textMuted,
+          { wrap: 580 },
+        ),
+      );
+    }
+    this.updateActivityProgress();
+  }
+
+  private spawnActivitySpots(): void {
+    const act = this.level.activity;
+    act.targets.forEach((target) => {
+      const px = SCENE_X + target.fx * SCENE_W;
+      const py = SCENE_Y + target.fy * SCENE_H;
+      let ring: Phaser.GameObjects.Arc | undefined;
+      if (!getSettings().reducedMotion) {
+        ring = this.add.circle(px, py, 38, 0x000000, 0).setStrokeStyle(4, 0xffb300, 0.9);
+        this.tweens.add({
+          targets: ring,
+          scale: { from: 1, to: 1.25 },
+          alpha: { from: 0.9, to: 0 },
+          duration: 1400,
+          repeat: -1,
+        });
+      }
+      const circle = this.add
+        .circle(px, py, 30, act.kind === 'drag' ? 0x2e7d32 : 0xffb300, 0.95)
+        .setStrokeStyle(3, 0xffffff, 1);
+      const icon = makeText(this, px, py, target.icon, 30, act.kind === 'drag' ? '#ffffff' : '#1f2d1f');
+      circle.setInteractive({ useHandCursor: true });
+      const spot: ActivitySpot = { target, circle, icon, ring };
+      circle.on('pointerdown', () => {
+        if (this.taskFlow !== 'activity') return;
+        audio.play('tap');
+        if (act.kind === 'drag' && this.tool) {
+          this.tool.setPosition(px, py);
+          this.completeSpot(spot);
+          this.returnToolHome();
+        } else {
+          this.completeSpot(spot);
+        }
+      });
+      this.activitySpots.push(spot);
+    });
+  }
+
+  private spotAt(wx: number, wy: number): ActivitySpot | undefined {
+    let best: ActivitySpot | undefined;
+    let bestDist = 56;
+    for (const spot of this.activitySpots) {
+      if (spot.target.decoy || this.activityDone.has(spot.target.id)) continue;
+      const d = Phaser.Math.Distance.Between(wx, wy, spot.circle.x, spot.circle.y);
+      if (d <= bestDist) {
+        best = spot;
+        bestDist = d;
+      }
+    }
+    return best;
+  }
+
+  private highlightNearSpot(wx: number, wy: number): void {
+    for (const spot of this.activitySpots) {
+      if (spot.target.decoy || this.activityDone.has(spot.target.id)) continue;
+      const near = Phaser.Math.Distance.Between(wx, wy, spot.circle.x, spot.circle.y) <= 56;
+      spot.circle.setScale(near ? 1.2 : 1);
+    }
+  }
+
+  private clearSpotHighlight(): void {
+    for (const spot of this.activitySpots) {
+      if (!this.activityDone.has(spot.target.id) && !spot.target.decoy) spot.circle.setScale(1);
+    }
+  }
+
+  private returnToolHome(): void {
+    if (this.tool && this.tool.active) this.tool.setPosition(this.toolHome.x, this.toolHome.y);
+  }
+
+  private completeSpot(spot: ActivitySpot): void {
+    const target = spot.target;
+    if (target.decoy) {
+      audio.play('wrong');
+      toast(this, target.decoyText ?? 'Leave that alone.', 636);
+      return;
+    }
+    if (this.activityDone.has(target.id)) return;
+    this.activityDone.add(target.id);
+    audio.play('clue');
+    spot.icon.setText('✓');
+    spot.icon.setColor('#ffffff');
+    spot.circle.setFillStyle(0x2e7d32, 1);
+    spot.circle.setStrokeStyle(3, 0xffffff, 1);
+    spot.circle.setScale(1);
+    if (spot.ring) {
+      this.tweens.killTweensOf(spot.ring);
+      spot.ring.destroy();
+      spot.ring = undefined;
+    }
+    this.updateActivityProgress();
+    this.updateStatus();
+    const spots = this.activitySpots.filter((s) => !s.target.decoy);
+    const done = spots.filter((s) => this.activityDone.has(s.target.id)).length;
+    if (done >= spots.length) {
+      audio.play('correct');
+      this.time.delayedCall(650, () => this.finishActivity());
+    }
+  }
+
+  private updateActivityProgress(): void {
+    const spots = this.level.activity.targets.filter((t) => !t.decoy);
+    const done = spots.filter((t) => this.activityDone.has(t.id)).length;
+    this.activityProgressText?.setText(`Done ${done} of ${spots.length}`);
+  }
+
+  private finishActivity(): void {
+    if (this.taskFlow !== 'activity') return;
+    this.taskFlow = 'options';
+    const act = this.level.activity;
+    this.tool?.destroy();
+    this.tool = undefined;
+    this.activityHolder?.destroy();
+    this.activityHolder = undefined;
+    this.activityProgressText = undefined;
+    this.bottomHolder?.destroy();
+    this.bottomHolder = undefined;
+    toast(this, `✅ ${act.doneText}`, 636);
+    this.updateStatus();
+    this.showResponse();
   }
 
   private showResponse(): void {
@@ -246,6 +485,7 @@ export class GameplayScene extends Phaser.Scene {
     this.bottomHolder?.destroy();
     this.bottomHolder = undefined;
     this.optionsVisible = true;
+    this.optionButtons = [];
 
     this.optionsHolder().add(
       makeText(this, W / 2, 720, this.level.responsePrompt, fs(25), pal.accent, {
@@ -266,22 +506,26 @@ export class GameplayScene extends Phaser.Scene {
   }
 
   private rebuildOptions(): void {
-    const holder = this.optionsHolder();
+    const holder = this.optionHolder;
+    if (!holder) return;
+    for (const btn of this.optionButtons) btn.destroy();
+    this.optionButtons = [];
+    holder.setVisible(true);
     const startY = 828;
     const step = 112;
     const letters = ['A', 'B', 'C', 'D'];
     this.level.options.forEach((option, i) => {
       const disabled = this.disabledOptions.has(option.id);
-      holder.add(
-        makeButton(
-          this,
-          W / 2,
-          startY + i * step,
-          `${letters[i]}.  ${option.text}`,
-          () => this.chooseOption(option),
-          { w: 640, h: 102, style: disabled ? 'disabled' : 'secondary', size: 21 },
-        ),
+      const btn = makeButton(
+        this,
+        W / 2,
+        startY + i * step,
+        `${letters[i]}.  ${option.text}`,
+        () => this.chooseOption(option),
+        { w: 640, h: 102, style: disabled ? 'disabled' : 'secondary', size: 21 },
       );
+      this.optionButtons.push(btn);
+      holder.add(btn);
     });
   }
 

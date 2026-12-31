@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { addBackground, W, getPalette, makeText, makePanel, makeHeader, toast, fs } from '../core/ui';
+import { addBackground, setupViewport, W, getPalette, makeText, makePanel, makeHeader, toast, fs } from '../core/ui';
 import { audio } from '../core/audio';
 import { getSave, getSettings } from '../core/state';
 import { CHAPTERS, getLevel, isLevelCompleted, isLevelUnlocked } from '../content/levels';
@@ -11,6 +11,7 @@ export class MapScene extends Phaser.Scene {
 
   create(): void {
     addBackground(this);
+    setupViewport(this);
     const pal = getPalette();
     const save = getSave();
 

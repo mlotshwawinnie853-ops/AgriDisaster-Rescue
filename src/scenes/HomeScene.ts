@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { addBackground, W, H, getPalette, makeText, makeButton, makePanel, fs } from '../core/ui';
+import { addBackground, setupViewport, W, H, getPalette, makeText, makeButton, makePanel, fs } from '../core/ui';
 import { getSave } from '../core/state';
 import { ALL_LEVELS, getNextLevel, getCompletedCount } from '../content/levels';
 import { getBadge } from '../content/badges';
@@ -20,6 +20,7 @@ export class HomeScene extends Phaser.Scene {
 
   create(): void {
     addBackground(this);
+    setupViewport(this);
     const pal = getPalette();
     const save = getSave();
 

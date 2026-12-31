@@ -21,6 +21,29 @@ export interface ResponseOption {
   feedback: string;
 }
 
+export interface ActivityTarget {
+  id: string;
+  /** Position inside the mission scene, 0..1 on each axis. */
+  fx: number;
+  fy: number;
+  icon: string;
+  label: string;
+  /** A decoy target that must not be touched. */
+  decoy?: boolean;
+  decoyText?: string;
+}
+
+export interface ActivityDef {
+  /** drag: carry the tool to each target. pull: tap each target directly. */
+  kind: 'drag' | 'pull';
+  title: string;
+  prompt: string;
+  toolIcon?: string;
+  toolLabel?: string;
+  targets: ActivityTarget[];
+  doneText: string;
+}
+
 export interface LevelDef {
   levelId: string;
   chapterId: string;
@@ -34,6 +57,7 @@ export interface LevelDef {
   requiredClueIds: string[];
   responsePrompt: string;
   options: ResponseOption[];
+  activity: ActivityDef;
   takeaway: string;
   conceptIds: string[];
 }
@@ -127,6 +151,19 @@ export const CHAPTERS: ChapterDef[] = [
             feedback: 'Watering heavily at noon loses water to evaporation and can waste a scarce supply.',
           },
         ],
+        activity: {
+          kind: 'drag',
+          title: 'Water the thirsty maize',
+          prompt: 'Drag the watering can to each dry maize plant.',
+          toolIcon: '💧',
+          toolLabel: 'Watering can',
+          targets: [
+            { id: 'w1', fx: 0.14, fy: 0.86, icon: '🌽', label: 'Dry maize plant' },
+            { id: 'w2', fx: 0.42, fy: 0.88, icon: '🌽', label: 'Dry maize plant' },
+            { id: 'w3', fx: 0.86, fy: 0.86, icon: '🌽', label: 'Dry maize plant' },
+          ],
+          doneText: 'Watered. Give the plants a drink in the cool part of the day.',
+        },
         takeaway: 'Curled leaves and dry soil are warning signs of water stress. Check the soil and get advice early.',
         conceptIds: ['water_stress_signs'],
       },
@@ -188,6 +225,19 @@ export const CHAPTERS: ChapterDef[] = [
             feedback: 'Waiting puts animal welfare at risk. Act before the water runs out.',
           },
         ],
+        activity: {
+          kind: 'drag',
+          title: 'Give the herd clean water',
+          prompt: 'Drag the bucket of clean water to each empty trough.',
+          toolIcon: '🪣',
+          toolLabel: 'Clean water',
+          targets: [
+            { id: 't1', fx: 0.16, fy: 0.86, icon: '🪣', label: 'Empty trough' },
+            { id: 't2', fx: 0.44, fy: 0.88, icon: '🪣', label: 'Empty trough' },
+            { id: 't3', fx: 0.78, fy: 0.86, icon: '🪣', label: 'Empty trough' },
+          ],
+          doneText: 'The troughs are full of clean water in the shade.',
+        },
         takeaway: 'Livestock need clean water daily. Give water in shade and plan ahead when the supply is low.',
         conceptIds: ['livestock_water_needs'],
       },
@@ -249,6 +299,19 @@ export const CHAPTERS: ChapterDef[] = [
             feedback: 'Good plan. Less waste, less evaporation and water goes straight to the roots.',
           },
         ],
+        activity: {
+          kind: 'drag',
+          title: 'Cover the bare soil with mulch',
+          prompt: 'Drag the mulch to each bare patch of soil.',
+          toolIcon: '🍂',
+          toolLabel: 'Mulch',
+          targets: [
+            { id: 'm1', fx: 0.18, fy: 0.86, icon: '🏜️', label: 'Bare soil' },
+            { id: 'm2', fx: 0.46, fy: 0.88, icon: '🏜️', label: 'Bare soil' },
+            { id: 'm3', fx: 0.74, fy: 0.86, icon: '🏜️', label: 'Bare soil' },
+          ],
+          doneText: 'Mulch covers the soil and holds in moisture.',
+        },
         takeaway: 'Fix leaks, mulch bare soil and irrigate in the cool part of the day to save water.',
         conceptIds: ['water_conservation', 'efficient_irrigation'],
       },
@@ -310,6 +373,19 @@ export const CHAPTERS: ChapterDef[] = [
             feedback: 'A closed, hot shed is dangerous. Air flow and clean water are needed.',
           },
         ],
+        activity: {
+          kind: 'drag',
+          title: 'Protect the animals from the heat',
+          prompt: 'Drag the water bucket to each animal in the sun.',
+          toolIcon: '💧',
+          toolLabel: 'Cool water',
+          targets: [
+            { id: 'h1', fx: 0.18, fy: 0.86, icon: '🐐', label: 'Panting goat' },
+            { id: 'h2', fx: 0.44, fy: 0.88, icon: '🐄', label: 'Hot cow' },
+            { id: 'h3', fx: 0.74, fy: 0.86, icon: '🐐', label: 'Hot goat' },
+          ],
+          doneText: 'Clean water and shade protect the animals in the heat.',
+        },
         takeaway: 'In a heatwave, move animals to shade, give clean water and check on people and animals.',
         conceptIds: ['heat_stress'],
       },
@@ -371,6 +447,19 @@ export const CHAPTERS: ChapterDef[] = [
             feedback: 'Good. Healthier soil and tolerant crops make the farm stronger for the next dry spell.',
           },
         ],
+        activity: {
+          kind: 'drag',
+          title: 'Put compost on the soil',
+          prompt: 'Drag the compost to each patch of damaged soil.',
+          toolIcon: '🍂',
+          toolLabel: 'Compost',
+          targets: [
+            { id: 'c1', fx: 0.18, fy: 0.86, icon: '🪨', label: 'Damaged soil' },
+            { id: 'c2', fx: 0.46, fy: 0.88, icon: '🪨', label: 'Damaged soil' },
+            { id: 'c3', fx: 0.74, fy: 0.86, icon: '🪨', label: 'Damaged soil' },
+          ],
+          doneText: 'Compost feeds the soil and helps it hold water again.',
+        },
         takeaway: 'Recovery after drought: protect the soil, add compost and choose drought-tolerant crops.',
         conceptIds: ['drought_recovery'],
       },
@@ -448,6 +537,26 @@ export const CHAPTERS: ChapterDef[] = [
             feedback: 'Correct. Scout, record and report so the response fits the pest.',
           },
         ],
+        activity: {
+          kind: 'pull',
+          title: 'Pick off the caterpillars by hand',
+          prompt: 'Tap each caterpillar to pick it off the plant. Wear gloves and wash your hands after.',
+          targets: [
+            { id: 'p1', fx: 0.14, fy: 0.86, icon: '🐛', label: 'Caterpillar on a leaf' },
+            { id: 'p2', fx: 0.4, fy: 0.88, icon: '🐛', label: 'Caterpillar on a leaf' },
+            { id: 'p3', fx: 0.72, fy: 0.86, icon: '🐛', label: 'Caterpillar on a leaf' },
+            {
+              id: 'ladybird',
+              fx: 0.9,
+              fy: 0.68,
+              icon: '🐞',
+              label: 'Ladybird',
+              decoy: true,
+              decoyText: 'Ladybirds eat pests. Leave helpful insects on the plant.',
+            },
+          ],
+          doneText: 'Caterpillars picked off safely. Scout again in a few days.',
+        },
         takeaway: 'Scout for leaf damage and droppings early. Report to the extension officer before choosing a control method.',
         conceptIds: ['pest_scouting_signs'],
       },
@@ -509,6 +618,17 @@ export const CHAPTERS: ChapterDef[] = [
             feedback: 'A locust outbreak can destroy a harvest in hours. Report it at once.',
           },
         ],
+        activity: {
+          kind: 'pull',
+          title: 'Scout and record the locusts',
+          prompt: 'Tap each locust group to record it. Then report the sighting to the extension officer.',
+          targets: [
+            { id: 'l1', fx: 0.16, fy: 0.86, icon: '🦗', label: 'Hopper group on the ground' },
+            { id: 'l2', fx: 0.42, fy: 0.88, icon: '🦗', label: 'Hopper group on the ground' },
+            { id: 'l3', fx: 0.76, fy: 0.86, icon: '🦗', label: 'Locusts in the crop' },
+          ],
+          doneText: 'Sighting recorded. Report it to the extension officer now.',
+        },
         takeaway: 'Report locust sightings quickly to the extension officer. Follow official advice and keep people safe.',
         conceptIds: ['locust_reporting'],
       },
@@ -570,6 +690,17 @@ export const CHAPTERS: ChapterDef[] = [
             feedback: 'Correct. Limit spread and get an expert to identify the disease first.',
           },
         ],
+        activity: {
+          kind: 'pull',
+          title: 'Remove the sick plants',
+          prompt: 'Tap each diseased plant to pull it out and bag it. Do not save seed from sick plants.',
+          targets: [
+            { id: 'd1', fx: 0.16, fy: 0.86, icon: '🍂', label: 'Diseased plant' },
+            { id: 'd2', fx: 0.42, fy: 0.88, icon: '🍂', label: 'Diseased plant' },
+            { id: 'd3', fx: 0.76, fy: 0.86, icon: '🍂', label: 'Diseased plant' },
+          ],
+          doneText: 'Sick plants removed. Wash your hands and tools after.',
+        },
         takeaway: 'Disease clues: streaks, spots and wet leaves. Limit spread and get the disease identified before you act.',
         conceptIds: ['crop_disease_signs'],
       },
@@ -631,6 +762,19 @@ export const CHAPTERS: ChapterDef[] = [
             feedback: 'Damp ground spoils grain and invites mould and pests.',
           },
         ],
+        activity: {
+          kind: 'drag',
+          title: 'Dry the damp grain sacks',
+          prompt: 'Drag the sun-drying sheet to each damp sack.',
+          toolIcon: '☀️',
+          toolLabel: 'Sun-dry',
+          targets: [
+            { id: 'g1', fx: 0.14, fy: 0.86, icon: '🛍️', label: 'Damp grain sack' },
+            { id: 'g2', fx: 0.4, fy: 0.88, icon: '🛍️', label: 'Damp grain sack' },
+            { id: 'g3', fx: 0.64, fy: 0.88, icon: '🛍️', label: 'Damp grain sack' },
+          ],
+          doneText: 'Sacks dried and kept off the damp floor.',
+        },
         takeaway: 'Store grain dry and clean, in airtight bags or bins, off the floor. Report heavy infestations.',
         conceptIds: ['grain_storage_pests'],
       },
@@ -692,6 +836,25 @@ export const CHAPTERS: ChapterDef[] = [
             feedback: 'Yes. Regular monitoring and safe methods keep pests low for the whole season.',
           },
         ],
+        activity: {
+          kind: 'pull',
+          title: 'Pick off pests and protect ladybirds',
+          prompt: 'Tap each pest to pick it off by hand. Leave the helpful ladybirds alone.',
+          targets: [
+            { id: 'pp1', fx: 0.16, fy: 0.86, icon: '🐛', label: 'Pest on a leaf' },
+            { id: 'pp2', fx: 0.42, fy: 0.88, icon: '🐛', label: 'Pest on a leaf' },
+            {
+              id: 'goodbug',
+              fx: 0.74,
+              fy: 0.86,
+              icon: '🐞',
+              label: 'Ladybird',
+              decoy: true,
+              decoyText: 'Ladybirds eat pests. Protect helpful insects.',
+            },
+          ],
+          doneText: 'Pests removed by hand. Helpful insects are safe.',
+        },
         takeaway: 'Protect crops with weekly monitoring, resistant varieties and safe methods that protect helpful insects.',
         conceptIds: ['integrated_pest_management'],
       },
@@ -769,6 +932,25 @@ export const CHAPTERS: ChapterDef[] = [
             feedback: 'Correct. Safe observation and reporting help the community respond properly.',
           },
         ],
+        activity: {
+          kind: 'pull',
+          title: 'Record the predator signs safely',
+          prompt: 'Tap each sign to record it from a safe distance. Do not follow tracks into the bush.',
+          targets: [
+            { id: 's1', fx: 0.16, fy: 0.86, icon: '🐾', label: 'Fresh tracks' },
+            { id: 's2', fx: 0.44, fy: 0.88, icon: '🚧', label: 'Loose fence wire' },
+            {
+              id: 'bush',
+              fx: 0.78,
+              fy: 0.84,
+              icon: '🌳',
+              label: 'Thick bush',
+              decoy: true,
+              decoyText: 'Do not go into the bush. Record signs from a safe distance.',
+            },
+          ],
+          doneText: 'Signs recorded. Report them to the wildlife authority and neighbours.',
+        },
         takeaway: 'Tracks and damaged fencing are signs of a predator visit. Observe from a distance and report to the wildlife authority.',
         conceptIds: ['predator_signs'],
       },
@@ -830,6 +1012,19 @@ export const CHAPTERS: ChapterDef[] = [
             feedback: 'Traps can harm people, livestock and protected wildlife. Do not use them.',
           },
         ],
+        activity: {
+          kind: 'drag',
+          title: 'Repair the kraal fence',
+          prompt: 'Drag the repair kit to each weak point in the kraal.',
+          toolIcon: '🔨',
+          toolLabel: 'Repair kit',
+          targets: [
+            { id: 'r1', fx: 0.16, fy: 0.86, icon: '🪵', label: 'Broken post' },
+            { id: 'r2', fx: 0.44, fy: 0.88, icon: '🚪', label: 'Gap in the kraal' },
+            { id: 'r3', fx: 0.76, fy: 0.86, icon: '🧵', label: 'Loose wire' },
+          ],
+          doneText: 'The kraal is strong and closed before night.',
+        },
         takeaway: 'A strong, closed kraal is the first defence. Repair weak points in daylight with community help.',
         conceptIds: ['secure_enclosures'],
       },
@@ -891,6 +1086,17 @@ export const CHAPTERS: ChapterDef[] = [
             feedback: 'Never put yourself between a predator and livestock. Stay safe inside.',
           },
         ],
+        activity: {
+          kind: 'pull',
+          title: 'Secure the kraal before sunset',
+          prompt: 'Tap the open gate to close it, and tap each calf to bring it inside.',
+          targets: [
+            { id: 'n1', fx: 0.16, fy: 0.86, icon: '🚪', label: 'Open kraal gate' },
+            { id: 'n2', fx: 0.44, fy: 0.88, icon: '🐄', label: 'Calf outside' },
+            { id: 'n3', fx: 0.72, fy: 0.86, icon: '🐄', label: 'Calf outside' },
+          ],
+          doneText: 'Gate closed and calves safe inside before dark.',
+        },
         takeaway: 'Close the kraal before sunset, keep young animals inside and stay safe indoors at night.',
         conceptIds: ['night_security'],
       },
@@ -952,6 +1158,26 @@ export const CHAPTERS: ChapterDef[] = [
             feedback: 'Good. A grouped herd in open ground is much safer.',
           },
         ],
+        activity: {
+          kind: 'pull',
+          title: 'Gather the herd in the open',
+          prompt: 'Tap each stray animal to bring it back to the herd in the open field.',
+          targets: [
+            { id: 'gr1', fx: 0.16, fy: 0.86, icon: '🐄', label: 'Stray cow near the bush' },
+            { id: 'gr2', fx: 0.4, fy: 0.88, icon: '🐐', label: 'Young goat alone' },
+            { id: 'gr3', fx: 0.9, fy: 0.86, icon: '🐄', label: 'Stray calf' },
+            {
+              id: 'thickbush',
+              fx: 0.86,
+              fy: 0.62,
+              icon: '🌳',
+              label: 'Thick bush',
+              decoy: true,
+              decoyText: 'Do not go near thick bush. Bring the herd to the open field.',
+            },
+          ],
+          doneText: 'Herd together in the open. Keep the water point away from the bush.',
+        },
         takeaway: 'Reduce risk: graze the herd together in open areas in daylight and keep water points away from thick bush.',
         conceptIds: ['safe_grazing'],
       },
@@ -1013,6 +1239,17 @@ export const CHAPTERS: ChapterDef[] = [
             feedback: 'Poison is illegal, cruel and dangerous to people, livestock and other wildlife.',
           },
         ],
+        activity: {
+          kind: 'pull',
+          title: 'Get help for the calf',
+          prompt: 'Tap the phone to call the vet for the calf and the wildlife authority. Keep everyone safe inside.',
+          targets: [
+            { id: 'help1', fx: 0.16, fy: 0.86, icon: '📞', label: 'Call the vet for the calf' },
+            { id: 'help2', fx: 0.44, fy: 0.88, icon: '📞', label: 'Report to the wildlife authority' },
+            { id: 'help3', fx: 0.72, fy: 0.86, icon: '🏠', label: 'Check everyone is inside' },
+          ],
+          doneText: 'Help called. People stay safe and experts handle the wildlife.',
+        },
         takeaway: 'In a predator incident: keep people safe, secure livestock only if safe, call the vet and report to the wildlife authority.',
         conceptIds: ['predator_incident_response', 'coexistence'],
       },
