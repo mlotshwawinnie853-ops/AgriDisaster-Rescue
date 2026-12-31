@@ -109,7 +109,7 @@ export class GameplayScene extends Phaser.Scene {
     });
     this.statusText = makeText(this, W / 2, 118, '', fs(19), pal.text, { bold: true });
 
-    drawFarmScene(this, SCENE_X, SCENE_Y, SCENE_W, SCENE_H, level.region);
+    drawFarmScene(this, SCENE_X, SCENE_Y, SCENE_W, SCENE_H, level.region, level.environment);
 
     level.clues.forEach((clue, index) => {
       const px = SCENE_X + clue.fx * SCENE_W;

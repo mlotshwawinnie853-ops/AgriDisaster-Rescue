@@ -1,6 +1,8 @@
 import { getSave } from '../core/state';
 
 export type Region = 'dryland' | 'riverland' | 'woodland';
+/** Visual setting of the mission scene. */
+export type Environment = 'field' | 'kraal' | 'grazing' | 'store';
 export type HazardCategory = 'weather' | 'biological' | 'wildlife';
 
 export interface Clue {
@@ -50,6 +52,7 @@ export interface LevelDef {
   hazardId: string;
   title: string;
   region: Region;
+  environment: Environment;
   hazardLabel: string;
   scenario: string;
   safetyReminder: string;
@@ -99,6 +102,7 @@ export const CHAPTERS: ChapterDef[] = [
         hazardId: 'drought',
         title: 'The Wilting Field',
         region: 'dryland',
+        environment: 'field',
         hazardLabel: 'Drought',
         scenario: 'A dry spell has hit the dryland farm. Several maize plants look stressed.',
         safetyReminder: 'Do not use chemicals without advice. Ask the extension officer first.',
@@ -173,8 +177,9 @@ export const CHAPTERS: ChapterDef[] = [
         hazardId: 'drought',
         title: 'Water for the Herd',
         region: 'dryland',
+        environment: 'kraal',
         hazardLabel: 'Drought',
-        scenario: 'The farm dam is low and the cattle are thirsty. The herd needs water every day.',
+        scenario: 'The farm dam is low and the trough in the cattle kraal is empty. The herd needs clean water every day.',
         safetyReminder: 'Animals need clean water. Dirty water can spread disease.',
         clues: [
           {
@@ -228,7 +233,7 @@ export const CHAPTERS: ChapterDef[] = [
         activity: {
           kind: 'drag',
           title: 'Give the herd clean water',
-          prompt: 'Drag the bucket of clean water to each empty trough.',
+          prompt: 'Drag the bucket of clean water to each empty trough in the kraal.',
           toolIcon: '🪣',
           toolLabel: 'Clean water',
           targets: [
@@ -247,6 +252,7 @@ export const CHAPTERS: ChapterDef[] = [
         hazardId: 'drought',
         title: 'Saving Every Drop',
         region: 'dryland',
+        environment: 'field',
         hazardLabel: 'Drought',
         scenario: 'The farm has little water left. The farmer wants to use it well.',
         safetyReminder: 'Fix leaks before the dry season gets worse.',
@@ -321,8 +327,9 @@ export const CHAPTERS: ChapterDef[] = [
         hazardId: 'drought',
         title: 'Heatwave Alert',
         region: 'dryland',
+        environment: 'kraal',
         hazardLabel: 'Drought and heat',
-        scenario: 'A heatwave is forecast for the next two days. People and animals are at risk.',
+        scenario: 'A heatwave is forecast for the next two days. The goats in the kraal and the people on the farm are at risk.',
         safetyReminder: 'People come first. Never leave anyone in a hot closed building.',
         clues: [
           {
@@ -376,7 +383,7 @@ export const CHAPTERS: ChapterDef[] = [
         activity: {
           kind: 'drag',
           title: 'Protect the animals from the heat',
-          prompt: 'Drag the water bucket to each animal in the sun.',
+          prompt: 'Drag the water bucket to each animal in the hot kraal.',
           toolIcon: '💧',
           toolLabel: 'Cool water',
           targets: [
@@ -395,6 +402,7 @@ export const CHAPTERS: ChapterDef[] = [
         hazardId: 'drought',
         title: 'After the Dry Spell',
         region: 'dryland',
+        environment: 'field',
         hazardLabel: 'Drought recovery',
         scenario: 'The rains have started again. The farm must recover from the dry spell.',
         safetyReminder: 'Take your time. Healthy soil holds water for next season.',
@@ -485,6 +493,7 @@ export const CHAPTERS: ChapterDef[] = [
         hazardId: 'pests',
         title: 'Holes in the Leaves',
         region: 'riverland',
+        environment: 'field',
         hazardLabel: 'Crop pest',
         scenario: 'Young maize plants near the river have damaged leaves. Find out what is happening.',
         safetyReminder: 'Do not spray any chemical without the right advice and protection.',
@@ -566,6 +575,7 @@ export const CHAPTERS: ChapterDef[] = [
         hazardId: 'pests',
         title: 'Locust Watch',
         region: 'riverland',
+        environment: 'field',
         hazardLabel: 'Locust outbreak',
         scenario: 'A neighbour reports many insects on the move. Check the field carefully.',
         safetyReminder: 'Never use fire to chase locusts. It is dangerous.',
@@ -638,6 +648,7 @@ export const CHAPTERS: ChapterDef[] = [
         hazardId: 'pests',
         title: 'Spot the Disease',
         region: 'riverland',
+        environment: 'field',
         hazardLabel: 'Crop disease',
         scenario: 'Some plants in the plot look different from the rest. Look for disease signs.',
         safetyReminder: 'Do not share seed from sick plants.',
@@ -710,6 +721,7 @@ export const CHAPTERS: ChapterDef[] = [
         hazardId: 'pests',
         title: 'The Grain Store',
         region: 'riverland',
+        environment: 'store',
         hazardLabel: 'Stored grain pests',
         scenario: 'The farmer opens the grain store and finds a problem.',
         safetyReminder: 'Dry grain stores better than wet grain. Keep the store clean.',
@@ -765,7 +777,7 @@ export const CHAPTERS: ChapterDef[] = [
         activity: {
           kind: 'drag',
           title: 'Dry the damp grain sacks',
-          prompt: 'Drag the sun-drying sheet to each damp sack.',
+          prompt: 'Drag the sun-drying sheet to each damp sack on the store floor.',
           toolIcon: '☀️',
           toolLabel: 'Sun-dry',
           targets: [
@@ -784,6 +796,7 @@ export const CHAPTERS: ChapterDef[] = [
         hazardId: 'pests',
         title: 'Protecting the Harvest',
         region: 'riverland',
+        environment: 'field',
         hazardLabel: 'Crop protection',
         scenario: 'The pests are under control. The farmer wants to keep the crops healthy.',
         safetyReminder: 'Use safe pest control methods first. Protect helpful insects.',
@@ -880,6 +893,7 @@ export const CHAPTERS: ChapterDef[] = [
         hazardId: 'predators',
         title: 'Tracks at the Kraal',
         region: 'woodland',
+        environment: 'kraal',
         hazardLabel: 'Predator signs',
         scenario: 'Morning at the woodland-edge farm. Look for signs that a predator visited at night.',
         safetyReminder: 'Observe from a safe distance. Never follow or approach wild animals.',
@@ -960,6 +974,7 @@ export const CHAPTERS: ChapterDef[] = [
         hazardId: 'predators',
         title: 'The Weak Fence',
         region: 'woodland',
+        environment: 'kraal',
         hazardLabel: 'Livestock enclosure',
         scenario: 'The cattle kraal needs attention before night falls.',
         safetyReminder: 'Repair fences in daylight. Ask neighbours for help.',
@@ -1034,6 +1049,7 @@ export const CHAPTERS: ChapterDef[] = [
         hazardId: 'predators',
         title: 'Night Watch',
         region: 'woodland',
+        environment: 'kraal',
         hazardLabel: 'Night security',
         scenario: 'The sun is setting. The farmer must secure the animals before dark.',
         safetyReminder: 'Do not go outside alone at night to chase wild animals.',
@@ -1106,8 +1122,9 @@ export const CHAPTERS: ChapterDef[] = [
         hazardId: 'predators',
         title: 'Safer Grazing',
         region: 'woodland',
+        environment: 'grazing',
         hazardLabel: 'Grazing practice',
-        scenario: 'The herd is grazing near thick bush. Check the grazing plan.',
+        scenario: 'The herd is grazing on the open woodland pasture near thick bush. Check the grazing plan.',
         safetyReminder: 'Graze in daylight. Keep the herd together.',
         clues: [
           {
@@ -1187,6 +1204,7 @@ export const CHAPTERS: ChapterDef[] = [
         hazardId: 'predators',
         title: 'Sharing the Landscape',
         region: 'woodland',
+        environment: 'kraal',
         hazardLabel: 'Predator incident',
         scenario: 'A calf was hurt in the night. All people are safe inside the house.',
         safetyReminder: 'People first. Keep a safe distance from wildlife. Call for expert help.',
